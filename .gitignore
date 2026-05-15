@@ -1,0 +1,15 @@
+# Generated artifacts — not committed (download/rebuild per machine)
+model_repository/mobilenet_trt/mobilenet_v3_small.pt
+model_repository/mobilenet_trt/1/model.onnx
+model_repository/mobilenet_trt/1/model.plan
+
+# Legacy artifacts dir
+artifacts/
+
+__pycache__/
+*.pyc
+*.pyo
+.env.local
+
+uv.lock
+.claude

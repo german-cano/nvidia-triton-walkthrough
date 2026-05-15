@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# config.pbtxt — mobilenet_trt model
+#
+# Loads model_repository/mobilenet_trt/1/model.plan (built by export_to_tensor.sh).
+# Uses Triton's TensorRT backend for GPU-accelerated classification.
+#
+# platform: "tensorrt_plan" is the correct identifier for a serialised TRT engine.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "mobilenet_trt"
+
+# tensorrt_plan tells Triton to load a serialised TensorRT engine (.plan file)
+# from the version directory.  The file must be named model.plan.
+platform: "tensorrt_plan"
+
+max_batch_size: 32
+
+# ── Inputs ────────────────────────────────────────────────────────────────────
+input [
+  {
+    # Must match exactly the ONNX graph input name set in export_onnx.py:
+    #   input_names=["input"]
+    name: "input"
+    data_type: TYPE_FP32
+    # Shape of one sample (batch dimension is handled by Triton via max_batch_size).
+    dims: [ 3, 224, 224 ]
+  }
+]
+
+# ── Outputs ───────────────────────────────────────────────────────────────────
+output [
+  {
+    # Must match the ONNX graph output name: output_names=["output"]
+    name: "output"
+    data_type: TYPE_FP32
+    # 1000 raw logits — one per ImageNet class.
+    dims: [ 1000 ]
+  }
+]
+
+# ── Dynamic batching ──────────────────────────────────────────────────────────
+# Empty block enables the scheduler with Triton's defaults.
+# Triton will group concurrent requests into batches up to max_batch_size.
+# Tune preferred_batch_size and max_queue_delay_microseconds for your workload
+# (see docs/10-performance-and-monitoring.md).
+dynamic_batching { }
+
+# ── Instance group ─────────────────────────────────────────────────────────────
+# KIND_GPU — required for TensorRT.
+# count: 1 — one TRT execution context; increase for higher concurrency.
+instance_group [
+  {
+    kind: KIND_GPU
+  }
+]

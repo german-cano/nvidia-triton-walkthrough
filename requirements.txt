@@ -1,0 +1,18 @@
+# Model export
+torch>=2.3.0
+torchvision>=0.18.0
+
+# ONNX
+onnx>=1.16.0
+onnxruntime>=1.18.0
+
+# TensorRT (only installable on a machine with TRT libraries present)
+# tensorrt>=10.0.0
+
+# Triton client
+tritonclient[http,grpc]>=2.47.0
+
+# Image processing
+numpy>=1.26.0
+Pillow>=10.3.0
+opencv-python-headless>=4.9.0
